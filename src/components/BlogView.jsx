@@ -2,28 +2,144 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Calendar, ArrowRight, ArrowLeft, ExternalLink } from "lucide-react";
 
+function renderContent(content) {
+  if (typeof content === "string") {
+    return <p>{content}</p>;
+  }
+
+  return content.map((block, i) => {
+    if (block.type === "h") {
+      return (
+        <h2 key={i} className="text-xl font-bold text-white font-mono pt-4">
+          {block.text}
+        </h2>
+      );
+    }
+    if (block.type === "code") {
+      return (
+        <pre
+          key={i}
+          className="overflow-x-auto rounded-lg border border-white/10 bg-black/60 p-4 text-xs sm:text-sm font-mono text-green-300"
+        >
+          <code>{block.text}</code>
+        </pre>
+      );
+    }
+    if (block.type === "list") {
+      return (
+        <ul key={i} className="list-disc pl-5 space-y-2 marker:text-green-500/70">
+          {block.items.map((item, j) => (
+            <li key={j}>{item}</li>
+          ))}
+        </ul>
+      );
+    }
+    return <p key={i}>{block.text}</p>;
+  });
+}
+
 export default function BlogView() {
   const [activeSlug, setActiveSlug] = useState(null);
   const [selectedImage, setSelectedImage] = useState(null);
 
   const posts = [
     {
+      slug: "katifetch-is-now-written-in-rust",
+      title: "Katifetch is now written in Rust",
+      date: "December 2026",
+      summary:
+        "Katifetch 1.4 Beta 19 has been ported from about 17,000 lines of bash to a single Rust binary, with the same config, flags and output. Here is what changed, how it was verified, and what is still missing.",
+      content: [
+        {
+          type: "p",
+          text: "Katifetch now has a Rust port. It is the same tool, with the same config file, the same flags and the same output, shipped as a single binary that no longer needs bash.",
+        },
+
+        { type: "h", text: "Why a port" },
+        {
+          type: "p",
+          text: "The bash script had grown to about 17,000 lines, most of them distro logos, and every run started dozens of subprocesses. A compiled binary starts faster and gathers the system information in parallel. On the same machine, a normal run dropped from about 0.2 seconds to about 0.03 seconds.",
+        },
+
+        { type: "h", text: "What carries over" },
+        {
+          type: "list",
+          items: [
+            "All 459 distro logos, generated directly from the original script.",
+            "The same config.conf, including customizing the layout by editing print_info with info and prin.",
+            "The same flags: --phone, --stdout, --json, -L, --random, --ascii_distro, --bad_apple, --remote and the rest.",
+            "The Halloween and Christmas editions, now built in as --halloween and --christmas.",
+            "Config profiles for systems without a Nerd Font and for BSD.",
+          ],
+        },
+
+        { type: "h", text: "Checked against the original" },
+        {
+          type: "p",
+          text: "I ran the bash version and the Rust version side by side. Out of 507 logo names and aliases, 498 produce byte-for-byte identical output. The nine names that differ belong to logos the original could never reach because of ordering and quoting bugs in its case statement (AerynOS_old, Oreon_old, VanillaOS_old, Armbian and Kaisen/Kaizen_Old), and the port fixes them.",
+        },
+        {
+          type: "p",
+          text: "The full output in normal, phone and stdout modes also matches, and so do the Halloween and Christmas editions. The project ships tests/compare_with_original.sh, so you can repeat the comparison on your own machine.",
+        },
+
+        { type: "h", text: "Editing logos" },
+        {
+          type: "p",
+          text: "Logos used to be buried inside a 17,000-line script. They now live in a single plain text file, assets/logos.txt, and each one looks like this:",
+        },
+        {
+          type: "code",
+          text: "@@ names: Arch* | arch_linux*\n@@ colors: 6 6 7 1\n${c1}      /\\\n${c1}     /  \\",
+        },
+        {
+          type: "p",
+          text: "Edit the art, run cargo build --release, and it is embedded in the binary. Keep the spaces exactly as they are: the width of a logo is the length of its longest line, trailing spaces included.",
+        },
+
+        { type: "h", text: "Install" },
+        {
+          type: "p",
+          text: "Run ./install.sh for a system-wide install, or ./install.sh --user to install into ~/.local without privileges. The installer uses the bundled x86_64 Linux binary when it runs on your machine; add --build to compile from source instead. Dependencies are vendored, so the build works offline.",
+        },
+        { type: "code", text: "./install.sh --user\nkatifetch" },
+
+        { type: "h", text: "Known limits" },
+        {
+          type: "list",
+          items: [
+            "Tested so far: Linux x86_64 (compared against the original), Linux 32-bit and Termux. Windows 32-bit and 64-bit are next: the Windows backend is new (PowerShell and WMI) and has not run on Windows yet.",
+            "macOS, BSD, Solaris and Haiku were ported from the original logic but have not been tested, so reports from those systems are welcome.",
+            "Image backends such as w3m, kitty, sixel, chafa and viu are not ported. Katifetch falls back to ASCII.",
+            "--lolcat and --cowsay-internal are accepted but do nothing.",
+            "--remote runs the katifetch already installed on the remote host instead of uploading the script, because a binary is not portable across architectures.",
+          ],
+        },
+        {
+          type: "p",
+          text: "If you hit a problem on a platform that has not been tested yet, please open an issue.",
+        },
+      ],
+      url: "https://github.com/ximimoments/katifetch",
+    },
+    {
       slug: "test-blog-title-1",
       title: "Test Blog Title",
       date: "October 2026",
       summary: "test blog",
       content: "test blog",
-      url: "https://github.com/ximimoments/katifetch"
+      url: "https://github.com/ximimoments/katifetch",
     },
     {
       slug: "test-blog-title-2",
       title: "Test Blog Title",
       date: "October 2026",
       summary: "test blog",
-      image: "https://raw.githubusercontent.com/ximimoments/katifetch-site/main/src/components/screenshots/Screenshot%20From%202026-10-10%2014-23-32.png",
+      image:
+        "https://raw.githubusercontent.com/ximimoments/katifetch-site/main/src/components/screenshots/Screenshot%20From%202026-10-10%2014-23-32.png",
       content: "Testing Blogs screenshots btw",
-      url: "https://github.com/ximimoments/katifetch"
-    }
+      url: "https://github.com/ximimoments/katifetch",
+    },
   ];
 
   const currentPost = posts.find((p) => p.slug === activeSlug);
@@ -55,7 +171,7 @@ export default function BlogView() {
         </div>
 
         {currentPost.image && (
-          <div 
+          <div
             onClick={() => setSelectedImage(currentPost.image)}
             className="rounded-xl overflow-hidden border border-white/10 bg-black/60 cursor-pointer max-h-96"
           >
@@ -64,7 +180,7 @@ export default function BlogView() {
         )}
 
         <div className="space-y-4 text-sm sm:text-base text-slate-300 leading-relaxed">
-          <p>{currentPost.content}</p>
+          {renderContent(currentPost.content)}
         </div>
 
         <div className="pt-6 border-t border-white/10 flex justify-end">
@@ -101,13 +217,13 @@ export default function BlogView() {
 
       <div className="space-y-6">
         {posts.map((post) => (
-          <article 
+          <article
             key={post.slug}
             onClick={() => setActiveSlug(post.slug)}
             className="p-6 rounded-xl bg-black/40 backdrop-blur-sm border border-white/5 hover:border-green-500/30 hover:bg-white/[0.03] transition-all duration-300 flex flex-col space-y-4 shadow-xl group overflow-hidden cursor-pointer"
           >
             {post.image && (
-              <div 
+              <div
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedImage(post.image);
@@ -115,9 +231,9 @@ export default function BlogView() {
                 className="w-full h-48 sm:h-64 rounded-lg overflow-hidden border border-white/10 bg-black/60 block relative group/img"
                 title="Click to enlarge image"
               >
-                <img 
-                  src={post.image} 
-                  alt={post.title} 
+                <img
+                  src={post.image}
+                  alt={post.title}
                   className="w-full h-full object-cover object-center group-hover/img:scale-105 transition-transform duration-300"
                 />
               </div>
