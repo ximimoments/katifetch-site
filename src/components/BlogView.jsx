@@ -25,6 +25,20 @@ function renderContent(content) {
         </pre>
       );
     }
+    if (block.type === "link") {
+      return (
+        <a
+          key={i}
+          href={block.href}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500/10 border border-green-500/30 text-green-400 text-xs font-mono hover:bg-green-500/20 transition-colors"
+        >
+          <ExternalLink size={12} />
+          <span>{block.text}</span>
+        </a>
+      );
+    }
     if (block.type === "list") {
       return (
         <ul key={i} className="list-disc pl-5 space-y-2 marker:text-green-500/70">
@@ -46,7 +60,7 @@ export default function BlogView() {
     {
       slug: "katifetch-is-now-written-in-rust",
       title: "Katifetch is now written in Rust",
-      date: "December 2026",
+      date: "December 21 2026",
       summary:
         "Katifetch 1.4 Beta 19 has been ported from about 17,000 lines of bash to a single Rust binary, with the same config, flags and output. Here is what changed, how it was verified, and what is still missing.",
       content: [
@@ -103,6 +117,17 @@ export default function BlogView() {
           text: "Run ./install.sh for a system-wide install, or ./install.sh --user to install into ~/.local without privileges. The installer uses the bundled x86_64 Linux binary when it runs on your machine; add --build to compile from source instead. Dependencies are vendored, so the build works offline.",
         },
         { type: "code", text: "./install.sh --user\nkatifetch" },
+
+        { type: "h", text: "Help test it" },
+        {
+          type: "p",
+          text: "A test build is available on the release page below. Windows 32-bit and 64-bit still need testing, and macOS, BSD, Solaris and Haiku have not been tried at all. If you can run it on any of them, please report your OS and version, whether the colors, icons and logo render correctly, and any line that is empty or wrong.",
+        },
+        {
+          type: "link",
+          text: "Rusttest2 test release",
+          href: "https://github.com/ximimoments/katifetch-rust-test/releases/tag/Rusttest2",
+        },
 
         { type: "h", text: "Known limits" },
         {
